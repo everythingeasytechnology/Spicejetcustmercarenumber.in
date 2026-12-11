@@ -1,5 +1,54 @@
 (function () {
   const path = window.location.pathname;
+  const headerRoot = document.querySelector('[data-shared-header]');
+  const footerRoot = document.querySelector('[data-shared-footer]');
+
+  if (document.body.hasAttribute('data-flight-layout')) {
+    const bookingCurrent = path.endsWith('/booking-test.html') ? ' aria-current="page"' : '';
+    if (headerRoot) headerRoot.outerHTML = `
+      <header class="top-navbar flight-site-header">
+        <div class="navbar-inner">
+          <a class="brand-logo flight-site-name" href="./index.html#tab-flights">Flight Search</a>
+          <nav class="flight-site-nav" aria-label="Flight navigation">
+            <a href="./index.html">Home</a>
+            <a class="flight-nav-secondary" href="./index.html#addons">Add-ons</a>
+            <a class="flight-nav-secondary" href="./index.html#deals">Deals</a>
+            <a class="flight-nav-secondary" href="./index.html#policies">Travel Policies</a>
+            <a href="./booking-test.html"${bookingCurrent}>Booking Test</a>
+          </nav>
+        </div>
+      </header>`;
+    if (footerRoot) footerRoot.outerHTML = `
+      <footer class="site-footer flight-site-footer">
+        <div class="footer-top-container">
+          <div class="footer-columns">
+            <div><h2 class="footer-col-title">Flights</h2><ul class="footer-links">
+              <li><a href="./index.html#tab-flights">Search flights</a></li>
+              <li><a href="./booking-test.html"${bookingCurrent}>Booking test</a></li>
+            </ul></div>
+            <div><h2 class="footer-col-title">Travel information</h2><ul class="footer-links">
+              <li><a href="./index.html#policies">Travel policies</a></li>
+              <li><a href="./index.html#addons">Travel add-ons</a></li>
+            </ul></div>
+            <div><h2 class="footer-col-title">Explore</h2><ul class="footer-links">
+              <li><a href="./index.html#deals">Deals</a></li>
+              <li><a href="./index.html#cargo-charter">Cargo and charter</a></li>
+            </ul></div>
+          </div>
+        </div>
+        <div class="footer-divider"></div>
+        <div class="footer-bottom-container">
+          <div class="footer-bottom-row">
+            <strong>Flight Search</strong>
+            <nav class="footer-policy-nav" aria-label="Footer navigation">
+              <a href="./index.html">Home</a>
+            </nav>
+          </div>
+        </div>
+      </footer>`;
+    return;
+  }
+
   const isHome = path.endsWith('/') || path.endsWith('/index.html');
   const isSuccess = path.endsWith('/success-story.html');
   const isContact = path.endsWith('/contact-us.html');
@@ -43,8 +92,6 @@
       <div class="footer-bottom-container"><div class="footer-bottom-row"><div class="footer-payments"><img src="./assets/footer-payments.png" alt="Accepted payment methods" class="footer-payments-img"></div><nav class="footer-policy-nav" aria-label="Footer Policies"><a href="./index.html">Home</a><span class="policy-dot">•</span><a href="./contact-us.html">Contact Us</a><span class="policy-dot">•</span>${footerLink('#privacy','Privacy Policy')}<span class="policy-dot">•</span>${footerLink('#disclaimer','Disclaimer')}<span class="policy-dot">•</span>${footerLink('#gst-info','GST Information')}<span class="policy-dot">•</span>${footerLink('#sitemap','Sitemap')}</nav></div><div class="footer-copyright"><p>© Copyright Spicejet India. All Rights Reserved</p><p id="footerAddressText">Registered Office: Level 1, Tower C, Global Business Park Mehrauli - Gurgaon Road, Gurugram, Haryana</p></div></div>
     </footer>`;
 
-  const headerRoot = document.querySelector('[data-shared-header]');
-  const footerRoot = document.querySelector('[data-shared-footer]');
   if (headerRoot) headerRoot.outerHTML = header;
   if (footerRoot) footerRoot.outerHTML = footer;
 

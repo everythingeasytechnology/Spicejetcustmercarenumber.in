@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Testing Page</title>
+  <link rel="stylesheet" href="./assets/css2">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/flight-results.css">
+</head>
+<body data-flight-layout>
+  <div data-shared-header></div>
+  <main class="flight-main">
+    <div class="flight-hero">
+      <div class="flight-container">
+        <a class="back" id="booking-back" href="./index.html">← New search</a>
+        <h1>Testing Page</h1>
+        <p>Submit a sample request to test the booking form. No ticket is issued.</p>
+      </div>
+    </div>
+    <div class="flight-container booking-layout">
+      <section class="booking-card booking-widget" aria-labelledby="passenger-title">
+        <h2 id="passenger-title" class="flight-panel-title">Sample passenger details</h2>
+        <div class="flight-panel-body">
+          <form id="booking-form">
+            <label>Sample profile
+              <select id="sample-profile">
+                <option value="1">Sample profile 1</option>
+                <option value="2">Sample profile 2</option>
+              </select>
+            </label>
+            <div id="sample-travelers"></div>
+            <fieldset>
+              <legend>Sample contact details</legend>
+              <div class="booking-field-grid">
+                <label>Sample contact email <input id="sample-email" type="email" readonly></label>
+                <label>Country code <input type="tel" value="+91" readonly></label>
+                <label>Mobile number <input type="tel" value="0000000000" readonly></label>
+              </div>
+            </fieldset>
+            <button type="submit" class="btn-search-flight flight-book">Submit Test Request</button>
+          </form>
+          <p id="booking-message" class="flight-notice" role="status" tabindex="-1" hidden></p>
+        </div>
+      </section>
+      <section class="booking-card booking-widget" aria-labelledby="itinerary-title">
+        <h2 id="itinerary-title" class="flight-panel-title">Flight itinerary</h2>
+        <div class="flight-panel-body">
+          <p id="sample-itinerary" class="provider-note" hidden>Sample itinerary. Choose a flight from search results to use that itinerary instead.</p>
+          <p id="booking-passengers"></p>
+          <div id="booking-itinerary" class="flight-routes"></div>
+          <p class="booking-total">Estimated fare <strong id="booking-fare"></strong></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div data-shared-footer></div>
+  <script src="./includes/components.js"></script>
+  <template id="sample-traveler-fields">
+    <fieldset>
+      <legend></legend>
+      <div class="booking-field-grid">
+        <label>Title <input data-sample="title" readonly></label>
+        <label>First name <input data-sample="firstName" readonly></label>
+        <label>Last name <input data-sample="lastName" readonly></label>
+        <label>Date of birth <input type="date" data-sample="birthDate" readonly></label>
+        <label>Gender <input data-sample="gender" readonly></label>
+        <label>Nationality <input value="India" readonly></label>
+      </div>
+      <details>
+        <summary>Sample passport details (international travel)</summary>
+        <div class="booking-field-grid">
+          <label>Passport number <input data-sample="passport" readonly></label>
+          <label>Issuing country <input value="India" readonly></label>
+          <label>Passport expiry date <input type="date" value="2035-08-01" readonly></label>
+        </div>
+      </details>
+      <details>
+        <summary>Optional travel preferences</summary>
+        <div class="booking-field-grid">
+          <label>Seat preference
+            <select data-preference="seat">
+              <option value="none">No preference</option><option value="window">Window</option><option value="aisle">Aisle</option>
+            </select>
+          </label>
+          <label>Meal preference
+            <select data-preference="meal">
+              <option value="none">No preference</option><option value="vegetarian">Vegetarian</option><option value="non-vegetarian">Non-vegetarian</option>
+            </select>
+          </label>
+          <label>Additional checked baggage
+            <select data-preference="baggage">
+              <option value="0">None</option><option value="5">5 kg</option><option value="10">10 kg</option>
+            </select>
+          </label>
+          <label>Special assistance
+            <select data-preference="assistance">
+              <option value="none">None</option><option value="wheelchair">Wheelchair assistance</option><option value="other">Other assistance</option>
+            </select>
+          </label>
+          <label>Frequent flyer number <input data-sample="frequentFlyer" readonly></label>
+        </div>
+      </details>
+    </fieldset>
+  </template>
+  <script>
+    const sample = {
+      adults: 1,
+      children: 0,
+      fare: '₹5,250.00',
+      legs: [['Outbound', 'DEL → DED', '10:15 – 11:15', 'Sample flight · Nonstop']],
+    };
+    let selection;
+    try {
+      selection = JSON.parse(sessionStorage.getItem('booking-test-flight'));
+    } catch (error) {
+      selection = null;
+    }
+    const hasSelection = Number.isInteger(selection?.adults) && selection.adults >= 1 && selection.adults <= 9
+      && [0, 1].includes(selection.children) && Array.isArray(selection.legs)
+      && selection.legs.length > 0 && selection.legs.every(Array.isArray);
+    if (!hasSelection) {
+      selection = sample;
+      document.getElementById('sample-itinerary').hidden = false;
+    } else if (typeof selection.results === 'string' && selection.results.startsWith('?')) {
+      const back = document.getElementById('booking-back');
+      back.href = './flight-results.php' + selection.results;
+      back.textContent = '← Back to results';
+    }
+
+    const itinerary = document.getElementById('booking-itinerary');
+    selection.legs.forEach((details) => {
+      const leg = document.createElement('div');
+      leg.className = 'flight-leg';
+      details.forEach((detail, index) => {
+        const text = document.createElement(index === 1 ? 'strong' : 'span');
+        text.textContent = detail;
+        if (index === 0) text.className = 'leg-type';
+        leg.append(text);
+      });
+      itinerary.append(leg);
+    });
+    document.getElementById('booking-fare').textContent = selection.fare;
+    document.getElementById('booking-passengers').textContent =
+      `${selection.adults} ${selection.adults === 1 ? 'adult' : 'adults'}${selection.children ? ', 1 child' : ''}`;
+
+    const profile = document.getElementById('sample-profile');
+    const travelers = document.getElementById('sample-travelers');
+    const travelerFields = document.getElementById('sample-traveler-fields');
+    const email = document.getElementById('sample-email');
+    const message = document.getElementById('booking-message');
+    const bookingForm = document.getElementById('booking-form');
+    const submitButton = bookingForm.querySelector('[type="submit"]');
+    const search = new URLSearchParams(selection.results || '');
+    let lastPayload = '';
+    let requestToken = '';
+    function fillSampleProfile() {
+      travelers.replaceChildren();
+      for (let index = 1; index <= selection.adults + selection.children; index += 1) {
+        const child = index > selection.adults;
+        const traveler = travelerFields.content.cloneNode(true);
+        traveler.querySelector('legend').textContent = `Passenger ${index} · ${child ? 'Child' : 'Adult'}`;
+        const values = {
+          title: child ? 'Mx' : (profile.value === '1' ? 'Ms' : 'Mr'),
+          firstName: profile.value === '1' ? 'Sample' : 'Demo',
+          lastName: `Traveler ${index}`,
+          birthDate: child ? '2018-05-20' : (profile.value === '1' ? '1991-04-18' : '1988-09-23'),
+          gender: profile.value === '1' ? 'Female' : 'Male',
+          passport: `TEST${profile.value}00${index}`,
+          frequentFlyer: child ? '' : `DEMO${profile.value}00${index}`,
+        };
+        traveler.querySelectorAll('[data-sample]').forEach((input) => {
+          input.value = values[input.dataset.sample];
+        });
+        travelers.append(traveler);
+      }
+      email.value = `traveler-${profile.value}@example.test`;
+      message.hidden = true;
+    }
+    profile.addEventListener('change', fillSampleProfile);
+    bookingForm.addEventListener('change', () => {
+      message.hidden = true;
+      submitButton.disabled = false;
+    });
+    fillSampleProfile();
+    bookingForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const fare = /^₹([0-9,]+\.[0-9]{2})$/.exec(selection.fare);
+      const payload = {
+        profile: Number(profile.value),
+        origin: search.get('from') || 'DEL',
+        destination: search.get('to') || 'DED',
+        departure: search.get('depart'),
+        returnDate: search.get('return'),
+        adults: selection.adults,
+        children: selection.children,
+        fare: fare ? fare[1].replaceAll(',', '') : null,
+        preferences: Array.from(travelers.children, (passenger) => Object.fromEntries(
+          Array.from(passenger.querySelectorAll('[data-preference]'), (field) => [field.dataset.preference, field.value]))),
+      };
+      const serialized = JSON.stringify(payload);
+      if (serialized !== lastPayload) {
+        requestToken = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        lastPayload = serialized;
+      }
+
+      submitButton.disabled = true;
+      bookingForm.inert = true;
+      message.hidden = true;
+      try {
+        const response = await fetch('./api/save-booking-test.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, token: requestToken }),
+        });
+        const result = await response.json();
+        if (!response.ok || !Number.isInteger(result.id)) throw new Error(result.message || 'The test request could not be saved.');
+        message.textContent = `Test request #${result.id} saved. No booking was made.`;
+      } catch (error) {
+        message.textContent = error.message || 'The test request could not be saved. Please try again.';
+        submitButton.disabled = false;
+      } finally {
+        bookingForm.inert = false;
+        message.hidden = false;
+        message.focus();
+      }
+    });
+  </script>
+</body>
+</html>

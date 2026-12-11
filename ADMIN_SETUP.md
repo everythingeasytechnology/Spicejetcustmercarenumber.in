@@ -19,4 +19,14 @@ Public form endpoints:
 - Contact Us: `api/contact.php`
 - Public settings: `api/get-settings.php`
 
-The admin panel can view submitted applications and contact enquiries. Its settings form only updates the public phone number, email address and registered address.
+The admin panel can view submitted applications and contact enquiries and update the public phone number, email address and registered address.
+
+## Success Stories
+
+For an existing installation, import the updated `database.sql` into the same database. The import adds the Success Stories table and imports the four original cards once. Reimporting preserves edits and deletions.
+
+In the admin dashboard, open **Success Stories** to add, edit or delete cards. Changes appear on `success-story.html` when visitors reload the page. Adding an appointment notice URL makes the notice link visible on that card.
+
+## Flight Search
+
+Subscribe to [Booking COM on RapidAPI](https://rapidapi.com/ntd119/api/booking-com18). For an existing database, run the `CREATE TABLE IF NOT EXISTS flight_api_settings` statement from `database.sql`. In **Admin → Flight API**, save or replace the subscription key. The key saved here takes precedence over the PHP server's `RAPIDAPI_KEY` environment variable. The integration needs the PHP cURL extension. Flight results display estimated INR fares using [Frankfurter reference rates](https://frankfurter.dev/) for foreign-currency offers.

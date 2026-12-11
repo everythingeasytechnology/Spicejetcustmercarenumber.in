@@ -15,7 +15,7 @@ if ($address === '') $errors[] = 'Registered address is required.';
 if ($errors) {
     $_SESSION['settings_errors'] = $errors;
     $_SESSION['settings_old'] = ['phone' => $phone, 'email' => $email, 'address' => $address];
-    header('Location: dashboard.php#settings');
+    header('Location: settings.php');
     exit;
 }
 $stmt = $conn->prepare('UPDATE site_settings SET phone = ?, email = ?, address = ? WHERE id = 1');
@@ -23,8 +23,8 @@ $stmt->bind_param('sss', $phone, $email, $address);
 if (!$stmt->execute()) {
     $_SESSION['settings_errors'] = ['Settings could not be saved. Please try again.'];
     $_SESSION['settings_old'] = ['phone' => $phone, 'email' => $email, 'address' => $address];
-    header('Location: dashboard.php#settings');
+    header('Location: settings.php');
     exit;
 }
-header('Location: dashboard.php?saved=1');
+header('Location: settings.php?saved=1');
 ?>

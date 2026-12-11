@@ -9,6 +9,6 @@ if (!$id || !in_array($type, ['application', 'message'], true)) { header('Locati
 $table = $type === 'application' ? 'applications' : 'contact_messages';
 $stmt = $conn->prepare("DELETE FROM {$table} WHERE id = ?");
 $stmt->bind_param('i', $id); $stmt->execute();
-$anchor = $type === 'application' ? 'applications' : 'enquiries';
-header("Location: dashboard.php?deleted=1#{$anchor}");
+$returnPage = $type === 'application' ? 'applications' : 'enquiries';
+header("Location: {$returnPage}.php?deleted=1");
 ?>

@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } else {
       // Desktop view or skipped: ensure splash is completely hidden
+      splashEl.classList.add('splash-hidden');
       splashEl.style.display = 'none';
       document.body.classList.remove('splash-active');
     }
@@ -192,127 +193,146 @@ document.addEventListener('DOMContentLoaded', () => {
   const retDateField = document.getElementById('retDateField');
   const retDateDisplay = document.getElementById('retDateDisplay');
 
-  tripRadios.forEach((radio) => {
-    radio.addEventListener('change', () => {
-      if (!retDateField || !retDateDisplay) return;
-      if (radio.value === 'roundtrip') {
-        retDateField.classList.remove('disabled');
-        if (retDateDisplay.textContent === 'Select Date') {
-          retDateDisplay.textContent = 'Sat, 14 Nov 2026';
-          retDateDisplay.classList.remove('placeholder');
-        }
-      } else {
-        retDateField.classList.add('disabled');
-        retDateDisplay.textContent = 'Select Date';
-        retDateDisplay.classList.add('placeholder');
-      }
-    });
-  });
-
-  // ==========================================================================
-  // 3. Origin & Destination Dropdowns + Swap Button
-  // ==========================================================================
-  const fromFieldWrapper = document.getElementById('fromFieldWrapper');
-  const toFieldWrapper = document.getElementById('toFieldWrapper');
-  const fromDropdown = document.getElementById('fromDropdown');
-  const toDropdown = document.getElementById('toDropdown');
-  const fromInput = document.getElementById('fromInput');
-  const toInput = document.getElementById('toInput');
-  const swapBtn = document.getElementById('swapBtn');
-
-  function closeAllDropdowns() {
-    document.querySelectorAll('.airport-dropdown, .pax-dropdown, .currency-dropdown').forEach((d) => {
-      d.classList.remove('open');
-    });
-  }
-
-  if (fromFieldWrapper && fromDropdown && fromInput) {
-    fromFieldWrapper.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = fromDropdown.classList.contains('open');
-      closeAllDropdowns();
-      if (!isOpen) fromDropdown.classList.add('open');
-    });
-
-    fromDropdown.querySelectorAll('.airport-option').forEach((opt) => {
-      opt.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fromInput.value = opt.getAttribute('data-val');
-        fromInput.classList.remove('muted');
-        closeAllDropdowns();
-      });
-    });
-  }
-
-  if (toFieldWrapper && toDropdown && toInput) {
-    toFieldWrapper.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = toDropdown.classList.contains('open');
-      closeAllDropdowns();
-      if (!isOpen) toDropdown.classList.add('open');
-    });
-
-    toDropdown.querySelectorAll('.airport-option').forEach((opt) => {
-      opt.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toInput.value = opt.getAttribute('data-val');
-        toInput.classList.remove('muted');
-        closeAllDropdowns();
-      });
-    });
-  }
-
-  if (swapBtn && fromInput && toInput) {
-    swapBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const fromVal = fromInput.value;
-      const toVal = toInput.value;
-      if (toVal === 'Select Destination') {
-        fromInput.value = 'Mumbai (BOM)';
-        toInput.value = fromVal;
-        toInput.classList.remove('muted');
-      } else {
-        fromInput.value = toVal;
-        toInput.value = fromVal;
-      }
-    });
-  }
-
-  // ==========================================================================
-  // 4. Date Formatting for Departure & Return Dates
-  // ==========================================================================
   const depDatePicker = document.getElementById('depDatePicker');
   const retDatePicker = document.getElementById('retDatePicker');
   const depDateDisplay = document.getElementById('depDateDisplay');
 
-  function formatDisplayDate(dateStr) {
-    if (!dateStr) return '';
-    const d = new Date(dateStr + 'T00:00:00');
-    if (isNaN(d)) return dateStr;
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  function updateFlightDates() {
+    if (!depDatePicker || !retDatePicker) return;
+    const roundTrip = document.querySelector('input[name="tripType"]:checked')?.value === 'roundtrip';
+    retDatePicker.disabled = !roundTrip;
+    retDateField.classList.toggle('disabled', !roundTrip);
+    retDatePicker.min = depDatePicker.value || depDatePicker.min;
+    if (retDatePicker.value && retDatePicker.value < retDatePicker.min) retDatePicker.value = '';
+    depDateDisplay.textContent = formatDisplayDate(depDatePicker.value);
+    retDateDisplay.textContent = formatDisplayDate(roundTrip ? retDatePicker.value : '');
+    retDateDisplay.classList.toggle('placeholder', !roundTrip || !retDatePicker.value);
+    tripRadios.forEach((radio) => radio.closest('label').classList.toggle('active', radio.checked));
   }
 
-  if (depDatePicker && depDateDisplay) {
-    depDatePicker.addEventListener('change', () => {
-      if (depDatePicker.value) {
-        depDateDisplay.textContent = formatDisplayDate(depDatePicker.value);
-      }
+  function formatDisplayDate(date) {
+    if (!date) return 'Select Date';
+    return new Intl.DateTimeFormat('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    }).format(new Date(date + 'T00:00:00Z'));
+  }
+
+  if (depDatePicker) {
+    const dateParts = new Intl.DateTimeFormat('en', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date());
+    const date = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]));
+    const today = `${date.year}-${date.month}-${date.day}`;
+    depDatePicker.min = today;
+    if (!depDatePicker.value || depDatePicker.value < today) depDatePicker.value = today;
+    depDatePicker.addEventListener('change', updateFlightDates);
+    retDatePicker.addEventListener('change', updateFlightDates);
+    tripRadios.forEach((radio) => radio.addEventListener('change', updateFlightDates));
+    updateFlightDates();
+  }
+
+  const fromInput = document.getElementById('fromInput');
+  const toInput = document.getElementById('toInput');
+  const flightMessage = document.getElementById('flightSearchMessage');
+  const popularAirports = [
+    ['Delhi', 'DEL'], ['Mumbai', 'BOM'], ['Bengaluru', 'BLR'], ['Hyderabad', 'HYD'],
+    ['Kolkata', 'CCU'], ['Chennai', 'MAA'], ['Goa', 'GOI'], ['Dubai', 'DXB'],
+  ].map(([name, code]) => ({ name, code }));
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.airport-dropdown, .pax-dropdown, .currency-dropdown').forEach((dropdown) => {
+      dropdown.classList.remove('open');
     });
   }
 
-  if (retDatePicker && retDateField && retDateDisplay) {
-    retDatePicker.addEventListener('change', () => {
-      if (retDatePicker.value) {
-        const roundTripRadio = document.querySelector('input[name="tripType"][value="roundtrip"]');
-        if (roundTripRadio) roundTripRadio.checked = true;
-        retDateField.classList.remove('disabled');
-        retDateDisplay.textContent = formatDisplayDate(retDatePicker.value);
-        retDateDisplay.classList.remove('placeholder');
+  function setAirport(input, airport) {
+    input.value = airport?.code ? `${airport.name} (${airport.code})` : 'Select Destination';
+    input.dataset.airport = airport?.code || '';
+    input.classList.toggle('muted', !airport?.code);
+    syncRouteMobile();
+  }
+
+  function setupAirportPicker(key, input) {
+    const wrapper = document.getElementById(`${key}FieldWrapper`);
+    const dropdown = document.getElementById(`${key}Dropdown`);
+    if (!wrapper || !dropdown || !input) return;
+    const search = dropdown.querySelector('input');
+    const list = dropdown.querySelector('.airport-results');
+    let timer;
+    let request;
+
+    function renderAirports(airports, message = '') {
+      list.replaceChildren();
+      airports.forEach((airport) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'airport-option';
+        option.textContent = `${airport.name} (${airport.code})`;
+        option.addEventListener('click', () => {
+          setAirport(input, airport);
+          closeAllDropdowns();
+        });
+        list.append(option);
+      });
+      if (message) {
+        const status = document.createElement('p');
+        status.className = 'airport-status';
+        status.setAttribute('role', 'status');
+        status.textContent = message;
+        list.append(status);
       }
+    }
+
+    renderAirports(popularAirports);
+    dropdown.addEventListener('click', (event) => event.stopPropagation());
+    wrapper.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closeAllDropdowns();
+      dropdown.classList.add('open');
+      search.focus();
+    });
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeAllDropdowns();
+    });
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      request?.abort();
+      const query = search.value.trim();
+      if (query.length < 2) {
+        renderAirports(popularAirports);
+        return;
+      }
+      renderAirports([], 'Searching airports…');
+      timer = setTimeout(async () => {
+        const currentRequest = new AbortController();
+        request = currentRequest;
+        try {
+          const response = await fetch(`./api/flight-airports.php?${new URLSearchParams({ query })}`, {
+            signal: currentRequest.signal,
+          });
+          if (!response.ok) throw new Error('Airport search unavailable');
+          const airports = await response.json();
+          renderAirports(airports, airports.length ? '' : 'No matching airports.');
+        } catch (error) {
+          if (currentRequest.signal.aborted) return;
+          const matches = popularAirports.filter(({ name, code }) =>
+            `${name} ${code}`.toLowerCase().includes(query.toLowerCase()));
+          renderAirports(matches, 'Live airport search is unavailable.');
+        }
+      }, 300);
     });
   }
+
+  setupAirportPicker('from', fromInput);
+  setupAirportPicker('to', toInput);
+  document.getElementById('swapBtn')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!fromInput.dataset.airport || !toInput.dataset.airport) return;
+    [fromInput.value, toInput.value] = [toInput.value, fromInput.value];
+    [fromInput.dataset.airport, toInput.dataset.airport] = [toInput.dataset.airport, fromInput.dataset.airport];
+    syncRouteMobile();
+    closeAllDropdowns();
+  });
 
   // ==========================================================================
   // 5. Passengers & Currency Dropdowns
@@ -320,10 +340,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const paxField = document.getElementById('paxField');
   const paxDropdown = document.getElementById('paxDropdown');
   const paxDisplay = document.getElementById('paxDisplay');
+  const childAgeField = document.getElementById('flightChildAgeField');
+  const childAge = document.getElementById('flightChildAge');
+  if (childAge) {
+    for (let age = 0; age < 18; age += 1) {
+      childAge.add(new Option(age === 0 ? 'Under 1 year' : String(age), String(age)));
+    }
+  }
 
-  const currencyField = document.getElementById('currencyField');
-  const currencyDropdown = document.getElementById('currencyDropdown');
-  const currencyDisplay = document.getElementById('currencyDisplay');
 
   if (paxField && paxDropdown && paxDisplay) {
     paxField.addEventListener('click', (e) => {
@@ -337,23 +361,9 @@ document.addEventListener('DOMContentLoaded', () => {
       opt.addEventListener('click', (e) => {
         e.stopPropagation();
         paxDisplay.textContent = opt.getAttribute('data-val');
-        closeAllDropdowns();
-      });
-    });
-  }
-
-  if (currencyField && currencyDropdown && currencyDisplay) {
-    currencyField.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = currencyDropdown.classList.contains('open');
-      closeAllDropdowns();
-      if (!isOpen) currencyDropdown.classList.add('open');
-    });
-
-    currencyDropdown.querySelectorAll('.currency-option').forEach((opt) => {
-      opt.addEventListener('click', (e) => {
-        e.stopPropagation();
-        currencyDisplay.textContent = opt.getAttribute('data-val');
+        paxDisplay.dataset.adults = opt.dataset.adults;
+        paxDisplay.dataset.child = opt.dataset.child || '';
+        childAgeField.hidden = !opt.dataset.child;
         closeAllDropdowns();
       });
     });
@@ -400,14 +410,39 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 6. Search Flight Button
   // ==========================================================================
-  if (searchFlightBtn && fromInput && toInput && depDateDisplay && paxDisplay && currencyDisplay) {
+  if (searchFlightBtn && fromInput && toInput && depDatePicker && paxDisplay) {
     searchFlightBtn.addEventListener('click', () => {
-      const origin = fromInput.value;
-      const dest = toInput.value === 'Select Destination' ? 'Mumbai (BOM)' : toInput.value;
-      const dep = depDateDisplay.textContent;
-      const pax = paxDisplay.textContent;
-      const curr = currencyDisplay.textContent;
-      showToast(`Searching flights: ${origin} → ${dest} on ${dep} (${pax}, ${curr})`);
+      const tab = document.querySelector('.widget-tab.active')?.dataset.tab;
+      if (tab && tab !== 'flights') {
+        showToast('Use the airline’s website for flight status, check-in or booking changes.');
+        return;
+      }
+
+      const trip = document.querySelector('input[name="tripType"]:checked').value;
+      const from = fromInput.dataset.airport;
+      const to = toInput.dataset.airport;
+      const depart = depDatePicker.value;
+      const returnDate = trip === 'roundtrip' ? retDatePicker.value : '';
+      let error = '';
+      if (!from || !to || from === to) {
+        error = 'Choose two different airports.';
+      } else if (!depart || depart < depDatePicker.min) {
+        error = 'Choose a departure date from today onward.';
+      } else if (trip === 'roundtrip' && (!returnDate || returnDate < depart)) {
+        error = 'Choose a return date on or after departure.';
+      } else if (paxDisplay.dataset.child && childAge.value === '') {
+        error = 'Select the child’s age.';
+      }
+      flightMessage.textContent = error;
+      flightMessage.hidden = !error;
+      if (error) return;
+
+      const params = new URLSearchParams({
+        trip, from, to, depart, adults: paxDisplay.dataset.adults,
+      });
+      if (returnDate) params.set('return', returnDate);
+      if (paxDisplay.dataset.child) params.set('child_age', childAge.value);
+      window.location.assign(`./flight-results.php?${params}`);
     });
   }
 

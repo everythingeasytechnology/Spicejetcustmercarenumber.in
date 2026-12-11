@@ -38,52 +38,35 @@
       <div class="toolbar">
         <div><span class="kicker">VERIFIED PLACEMENT RECORDS</span><h2 id="records-title">Recently Selected Students</h2></div>
         <div class="filters" role="group" aria-label="Filter candidates">
-          <button class="filter active" data-filter="all">All Selections</button>
-          <button class="filter" data-filter="ground">Ground Staff</button>
-          <button class="filter" data-filter="cabin">Cabin Crew</button>
-          <button class="filter" data-filter="ops">Airport Ops</button>
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">All Selections</button>
+          <button class="filter" type="button" data-filter="ground" aria-pressed="false">Ground Staff</button>
+          <button class="filter" type="button" data-filter="cabin" aria-pressed="false">Cabin Crew</button>
+          <button class="filter" type="button" data-filter="ops" aria-pressed="false">Airport Ops</button>
         </div>
         <label class="search"><span>⌕</span><input id="candidateSearch" type="search" placeholder="Search candidate or airport..." aria-label="Search candidate or airport"></label>
       </div>
 
-      <div class="cards" id="candidateCards">
-        <article class="candidate-card" data-category="ground" data-search="siddharth sinha kolkata ground staff csa">
-          <div class="card-top"><span class="ref">★ REF: SJ-2026-7D64C</span><span class="verified">● Verified Selection</span></div>
-          <div class="avatar avatar-one" aria-label="Portrait of Siddharth Sinha"><span>SS</span><i>✓</i></div>
-          <div class="card-body"><span class="role">✈ &nbsp; Ground Staff / CSA</span><h3>SIDDHARTH SINHA</h3>
-            <div class="details"><span class="detail-label">● &nbsp; SELECTED LOCATION</span><b>Kolkata</b><hr><div class="detail-grid"><div><span>▣ &nbsp; TRAINING DATE</span><b>16 / 11 / 2026</b></div><div><span>⬟ &nbsp; APPOINTMENT</span><b class="confirmed">Offer Confirmed</b></div></div></div>
-            <p class="quote">“Joining SpiceJet aviation induction was a life-changing milestone!”</p><a class="notice" href="#appointment-siddharth">View Appointment Notice <span>→</span></a>
-          </div>
-        </article>
+      <div class="cards" id="candidateCards"></div>
+      <p class="empty" id="storyStatus" role="status">Loading success stories…</p>
 
-        <article class="candidate-card" data-category="ops" data-search="aleena gomes bangalore cadet pilot airport ops">
-          <div class="card-top"><span class="ref">★ REF: SPJ-2026-ST06</span><span class="verified">● Verified Selection</span></div>
-          <div class="avatar avatar-two" aria-label="Portrait of Aleena Gomes"><span>AG</span><i>✓</i></div>
-          <div class="card-body"><span class="role">✈ &nbsp; Cadet Pilot</span><h3>ALEENA GOMES</h3>
-            <div class="details"><span class="detail-label">● &nbsp; SELECTED LOCATION</span><b>Bangalore</b><hr><div class="detail-grid"><div><span>▣ &nbsp; TRAINING DATE</span><b>03 / 11 / 2026</b></div><div><span>⬟ &nbsp; APPOINTMENT</span><b class="confirmed">Offer Confirmed</b></div></div></div>
-            <p class="quote">“A proud beginning to an exciting career in Indian aviation.”</p><a class="notice" href="#appointment-aleena">View Appointment Notice <span>→</span></a>
+      <template id="candidateCardTemplate">
+        <article class="candidate-card">
+          <div class="card-top"><span class="ref"></span><span class="verified">● Verified Selection</span></div>
+          <div class="avatar" aria-hidden="true"><span></span><i>✓</i></div>
+          <div class="card-body">
+            <span class="role"></span><h3></h3>
+            <div class="details">
+              <span class="detail-label">● &nbsp; SELECTED LOCATION</span><b class="candidate-location"></b>
+              <hr>
+              <div class="detail-grid">
+                <div><span>▣ &nbsp; TRAINING DATE</span><b class="training-date"></b></div>
+                <div><span>⬟ &nbsp; APPOINTMENT</span><b class="appointment-status"></b></div>
+              </div>
+            </div>
+            <p class="quote"></p><a class="notice" hidden>View Appointment Notice <span>→</span></a>
           </div>
         </article>
-
-        <article class="candidate-card" data-category="ground" data-search="priti vambhatnal kolkata ground staff">
-          <div class="card-top"><span class="ref">★ REF: SPJ-2026-ST05</span><span class="verified">● Verified Selection</span></div>
-          <div class="avatar avatar-three" aria-label="Portrait of Priti Vambhatnal"><span>PV</span><i>✓</i></div>
-          <div class="card-body"><span class="role">✈ &nbsp; Ground Staff</span><h3>PRITI VAMBHATNAL</h3>
-            <div class="details"><span class="detail-label">● &nbsp; SELECTED LOCATION</span><b>Kolkata</b><hr><div class="detail-grid"><div><span>▣ &nbsp; TRAINING DATE</span><b>03 / 11 / 2026</b></div><div><span>⬟ &nbsp; APPOINTMENT</span><b class="confirmed">Offer Confirmed</b></div></div></div>
-            <p class="quote">“Chhatrapati Shivaji Maharaj International Airport.”</p><a class="notice" href="#appointment-priti">View Appointment Notice <span>→</span></a>
-          </div>
-        </article>
-
-        <article class="candidate-card" data-category="cabin" data-search="riya sharma delhi cabin crew">
-          <div class="card-top"><span class="ref">★ REF: SPJ-2026-CC12</span><span class="verified">● Verified Selection</span></div>
-          <div class="avatar avatar-four" aria-label="Portrait of Riya Sharma"><span>RS</span><i>✓</i></div>
-          <div class="card-body"><span class="role">✈ &nbsp; Cabin Crew</span><h3>RIYA SHARMA</h3>
-            <div class="details"><span class="detail-label">● &nbsp; SELECTED LOCATION</span><b>New Delhi</b><hr><div class="detail-grid"><div><span>▣ &nbsp; TRAINING DATE</span><b>21 / 10 / 2026</b></div><div><span>⬟ &nbsp; APPOINTMENT</span><b class="confirmed">Offer Confirmed</b></div></div></div>
-            <p class="quote">“Ready to welcome every passenger with confidence and care.”</p><a class="notice" href="#appointment-riya">View Appointment Notice <span>→</span></a>
-          </div>
-        </article>
-      </div>
-      <p class="empty" id="emptyState" hidden>No matching candidate found.</p>
+      </template>
     </section>
   </main>
   <div data-shared-footer></div>

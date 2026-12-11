@@ -47,3 +47,8 @@
   .quote{min-height:52px;margin:14px 0;font-size:13px}
   .notice{padding:11px 15px;font-size:13px}
 }
+.candidate-card [hidden] { display: none; }
+.candidate-card .ref { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.candidate-card .verified { flex-shrink: 0; }
+.candidate-card .card-body { overflow-wrap: anywhere; }
+.candidate-card .appointment-status { white-space: normal; }

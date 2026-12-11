@@ -5,3 +5,42 @@
 @media(max-width:1050px){.password-form{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.password-form{grid-template-columns:1fr}}
 @media(max-width:600px){.settings-form{grid-template-columns:1fr}.admin-user div,.breadcrumb{display:none}.page-heading{align-items:flex-start}.live-badge{display:none}.admin-main{padding:16px}.panel{padding:15px}.panel-heading{align-items:flex-start}.record-count{display:none}}
+
+.story-editor { scroll-margin-top: 95px; }
+.story-editor h3 { margin: 0 0 14px; font-size: 16px; }
+.story-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.story-form label { display: grid; gap: 7px; font-size: 12px; font-weight: 700; }
+.story-form input:not([type="checkbox"]), .story-form select, .story-form textarea {
+  width: 100%; min-width: 0; padding: 11px; border: 1px solid #cfd7e5; border-radius: 9px;
+  background: #fff; font: 14px Arial, sans-serif; color: var(--navy);
+}
+.story-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.story-form textarea { resize: vertical; }
+.story-form .story-checkbox { display: flex; align-items: center; align-self: end; min-height: 40px; }
+.story-wide { grid-column: 1 / -1; }
+.story-actions { display: flex; align-items: center; gap: 12px; }
+.story-save { border: 0; border-radius: 9px; padding: 12px 20px; background: var(--red); color: #fff; font-weight: 700; cursor: pointer; }
+.story-link { color: #b80919; font-size: 13px; font-weight: 700; }
+.story-link:hover { text-decoration: underline; }
+.story-table { margin-top: 22px; }
+#success-stories .panel-heading { gap: 14px; }
+#success-stories .panel-heading > a { flex-shrink: 0; }
+
+@media(max-width:760px) { .story-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:480px) { .story-form { grid-template-columns: 1fr; } }
+
+.payment-preview { display: grid; justify-items: start; gap: 8px; margin-bottom: 22px; }
+.payment-preview img { max-width: 100%; height: auto; }
+.payment-form { max-width: 660px; }
+@media(min-width:481px) { .payment-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media print {
+  body:has(.payment-preview) { background: #fff; }
+  body:has(.payment-preview) .admin-shell { margin: 0; }
+  body:has(.payment-preview) :is(.sidebar, .admin-topbar, .page-heading),
+  .payment-panel > :not(.payment-preview), .payment-preview > :not(img) { display: none; }
+  body:has(.payment-preview) .admin-main, .payment-panel { padding: 0; }
+  .payment-panel { margin: 0; border: 0; box-shadow: none; }
+  .payment-preview { justify-items: center; margin: 0; }
+  .payment-preview img { width: 65mm; }
+}

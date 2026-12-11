@@ -26,8 +26,8 @@ if (!$admin || !password_verify($current, $admin['password'])) {
     $update->bind_param('si', $hash, $_SESSION['admin_id']);
     $update->execute();
     session_regenerate_id(true);
-    header('Location: dashboard.php?password_updated=1#security');
+    header('Location: security.php?password_updated=1');
     exit;
 }
-header('Location: dashboard.php#security');
+header('Location: security.php');
 ?>
