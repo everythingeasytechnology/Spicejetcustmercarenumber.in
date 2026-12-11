@@ -7,6 +7,7 @@ $navigation = [
     'dashboard.php' => 'Overview',
     'settings.php' => 'Site Settings',
     'flight-api.php' => 'Flight API',
+    'booking-test-requests.php' => 'Booking Test Requests',
     'success-stories.php' => 'Success Stories',
     'payment.php' => 'Payment',
     'photo.php' => 'Public Photo',

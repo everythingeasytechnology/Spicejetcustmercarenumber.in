@@ -1,0 +1,12 @@
+.payment-link-page { min-height: 100vh; display: flex; flex-direction: column; background: #f7f7f7; }
+.payment-link-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px max(20px, calc((100% - 1120px) / 2)); background: var(--brand-red); color: #fff; font-weight: 700; }
+.payment-link-header img { display: block; width: auto; height: 38px; }
+.payment-link-main { display: grid; flex: 1; place-items: start center; padding: 40px 16px; }
+.payment-link-card { width: min(100%, 520px); padding: 32px; border: 1px solid var(--border-light); border-radius: 12px; background: #fff; box-shadow: 0 8px 26px rgba(0,0,0,.08); text-align: center; }
+.payment-link-eyebrow { color: var(--brand-red-dark); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.payment-link-card h1 { margin: 8px 0; font-size: clamp(1.5rem, 5vw, 2rem); }
+.payment-link-instructions { margin: 0 auto 18px; max-width: 390px; color: var(--text-body); }
+.payment-link-amount { margin: 16px 0; color: var(--brand-red-dark); font-size: 2rem; font-weight: 800; }
+.payment-link-qr { display: block; width: min(100%, 320px); height: auto; margin: 0 auto; padding: 8px; border: 1px solid var(--border-light); border-radius: 8px; }
+.payment-link-disclaimer { margin: 18px 0 0; color: var(--text-muted); font-size: .8rem; }
+@media (max-width: 480px) { .payment-link-card { padding: 24px 18px; } }

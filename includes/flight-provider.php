@@ -78,6 +78,11 @@ function providerAirportResults(array $response): array
 
 function providerFlightOffers(array $response): array
 {
+    $providerError = $response['error'] ?? null;
+    if (is_array($providerError) && ($providerError['code'] ?? null) === 'SEARCH_SEARCHFLIGHTS_NO_FLIGHTS_FOUND') {
+        return [];
+    }
+
     $offers = $response['flightOffers'] ?? $response['offers'] ?? $response['itineraries'] ?? (array_values($response) === $response ? $response : null);
     if (!is_array($offers)) {
         throw new RuntimeException('The flight provider returned an unexpected results format.');

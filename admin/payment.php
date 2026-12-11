@@ -93,6 +93,17 @@ require __DIR__ . '/header.php';
       <strong>₹<?= htmlspecialchars($payment['amount']) ?></strong>
       <button class="story-save" id="print-payment-qr" type="button" disabled>Print QR</button>
     </div>
+    <section class="payment-share-box" aria-labelledby="payment-share-title">
+      <h2 id="payment-share-title">Public payment link</h2>
+      <p>Share a read-only page showing only the current payment QR and amount.</p>
+      <label for="payment-share-url">Share URL</label>
+      <div class="payment-share-controls">
+        <input id="payment-share-url" type="url" value="../payment-link.php" readonly>
+        <button class="story-save" id="copy-payment-link" type="button">Copy link</button>
+      </div>
+      <a href="../payment-link.php" target="_blank" rel="noopener">Open public payment page ↗</a>
+      <p id="payment-share-status" role="status" aria-live="polite"></p>
+    </section>
   <?php endif; ?>
   <?php if ($tableReady): ?>
     <form class="story-form payment-form" method="post" enctype="multipart/form-data">
@@ -117,6 +128,21 @@ require __DIR__ . '/header.php';
   paymentQr.addEventListener('load', enablePrintQr);
   enablePrintQr();
   printQrButton.addEventListener('click', () => window.print());
+
+  const shareUrl = document.getElementById('payment-share-url');
+  const copyLinkButton = document.getElementById('copy-payment-link');
+  const shareStatus = document.getElementById('payment-share-status');
+  shareUrl.value = new URL('../payment-link.php', window.location.href).href;
+  copyLinkButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl.value);
+      shareStatus.textContent = 'Public payment link copied.';
+    } catch (error) {
+      shareUrl.focus();
+      shareUrl.select();
+      shareStatus.textContent = 'Could not copy automatically. The link is selected; copy it manually.';
+    }
+  });
 </script>
 <?php endif; ?>
 <?php require __DIR__ . '/footer.php'; ?>

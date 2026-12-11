@@ -30,9 +30,24 @@
 @media(max-width:480px) { .story-form { grid-template-columns: 1fr; } }
 
 .payment-preview { display: grid; justify-items: start; gap: 8px; margin-bottom: 22px; }
+.payment-share-box { max-width: 660px; margin: 0 0 24px; padding: 16px; border: 1px solid #e1e4e8; border-radius: 8px; background: #fbfcfd; }
+.payment-share-box h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.payment-share-box > p { margin: 0 0 10px; color: #555; }
+.payment-share-box label { display: block; margin-bottom: 5px; font-weight: 600; }
+.payment-share-controls { display: flex; gap: 8px; margin-bottom: 8px; }
+.payment-share-controls input { flex: 1; min-width: 0; padding: 9px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
+.payment-share-box a { color: #b80919; font-weight: 650; }
+.payment-share-box #payment-share-status { min-height: 1em; margin: 8px 0 0; font-size: .875rem; }
+.booking-test-table td { vertical-align: top; }
+.booking-test-table summary { cursor: pointer; color: #b80919; font-weight: 700; white-space: nowrap; }
+.booking-test-table details p { margin: 8px 0; white-space: nowrap; }
+.booking-test-table details ul { margin: 0; padding-left: 16px; }
+.booking-test-table details li { margin: 8px 0; }
+.booking-test-pagination { margin-top: 16px; }
 .payment-preview img { max-width: 100%; height: auto; }
 .payment-form { max-width: 660px; }
 @media(min-width:481px) { .payment-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:480px) { .payment-share-controls { flex-direction: column; } }
 
 @media print {
   body:has(.payment-preview) { background: #fff; }

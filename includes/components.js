@@ -8,7 +8,7 @@
     if (headerRoot) headerRoot.outerHTML = `
       <header class="top-navbar flight-site-header">
         <div class="navbar-inner">
-          <a class="brand-logo flight-site-name" href="./index.html#tab-flights">Flight Search</a>
+          <a class="brand-logo flight-site-name" href="./index.html#tab-flights" aria-label="SpiceJet home"><img src="./assets/brand-logo.png" alt="SpiceJet" class="brand-logo-img"></a>
           <nav class="flight-site-nav" aria-label="Flight navigation">
             <a href="./index.html">Home</a>
             <a class="flight-nav-secondary" href="./index.html#addons">Add-ons</a>

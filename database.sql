@@ -115,5 +115,9 @@ CREATE TABLE IF NOT EXISTS booking_test_requests (
   children TINYINT UNSIGNED NOT NULL,
   estimated_fare_inr DECIMAL(12,2) DEFAULT NULL,
   preferences JSON NOT NULL,
+  contact_email VARCHAR(254) DEFAULT NULL,
+  contact_country_code VARCHAR(5) DEFAULT NULL,
+  contact_mobile VARCHAR(15) DEFAULT NULL,
+  passenger_details JSON DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
