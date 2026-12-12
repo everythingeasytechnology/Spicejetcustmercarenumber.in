@@ -38,9 +38,23 @@ function renderCard(story) {
 
   const avatar = card.querySelector('.avatar');
   avatar.classList.add(avatarStyles[(Number(story.id) - 1) % avatarStyles.length]);
-  avatar.querySelector('span').textContent = story.candidate_name.trim().split(/\s+/).slice(0, 2)
+  const initials = avatar.querySelector('span');
+  initials.textContent = story.candidate_name.trim().split(/\s+/).slice(0, 2)
     .map((word) => Array.from(word)[0]).join('').toUpperCase();
   avatar.querySelector('i').hidden = !isVerified;
+
+  if (Number(story.has_photo) === 1) {
+    const photo = document.createElement('img');
+    photo.className = 'avatar-photo';
+    photo.alt = '';
+    photo.loading = 'lazy';
+    photo.addEventListener('load', () => {
+      initials.hidden = true;
+      photo.classList.add('is-loaded');
+    }, { once: true });
+    photo.src = `./api/get-success-story-photo.php?id=${Number(story.id)}`;
+    avatar.prepend(photo);
+  }
 
   card.querySelector('.role').textContent = `✈  ${story.job_role}`;
   card.querySelector('h3').textContent = story.candidate_name.toUpperCase();

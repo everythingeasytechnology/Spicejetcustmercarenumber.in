@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/bootstrap.php';
 
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 require __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/success-stories.php';
 $storyFeedback = $_SESSION['success_story_feedback'] ?? [];
@@ -60,7 +61,7 @@ require __DIR__ . '/header.php';
       <?php endif; ?>
 
       <h3><?= $editingStory ? 'Edit success story' : 'Add a success story' ?></h3>
-      <form class="story-form" method="post" action="save-success-story.php">
+      <form class="story-form" method="post" action="save-success-story.php" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
         <input type="hidden" name="action" value="save">
         <?php if ($editingStory): ?>
@@ -81,6 +82,13 @@ require __DIR__ . '/header.php';
         <label>Training date<input type="date" name="training_date" min="1000-01-01" max="9999-12-31" value="<?= $storyValue('training_date') ?>" required></label>
         <label>Appointment status<input name="appointment_status" maxlength="80" value="<?= $storyValue('appointment_status') ?>" required></label>
         <label class="story-checkbox"><input type="checkbox" name="is_verified" value="1" <?= !empty($storyForm['is_verified']) ? 'checked' : '' ?>> Verified selection</label>
+        <label class="story-wide">Candidate photo (optional)
+          <?php if (!empty($editingStory['has_photo'])): ?>
+            <img class="story-photo-preview" src="../api/get-success-story-photo.php?id=<?= (int) $editingStory['id'] ?>" width="72" height="72" alt="Current candidate photo">
+          <?php endif; ?>
+          <input type="file" name="photo" accept="<?= implode(',', SUCCESS_STORY_PHOTO_TYPES) ?>" aria-describedby="story-photo-help">
+          <small id="story-photo-help">JPG, PNG or WebP, up to 2 MB.<?= !empty($editingStory['has_photo']) ? ' Choose a new file to replace the current photo.' : '' ?></small>
+        </label>
         <label class="story-wide">Appointment notice URL (optional)<input type="url" name="notice_url" maxlength="2048" value="<?= $storyValue('notice_url') ?>"></label>
         <label class="story-wide">Quote (optional)<textarea name="quote" maxlength="1000" rows="3"><?= $storyValue('quote') ?></textarea></label>
         <div class="story-actions story-wide">

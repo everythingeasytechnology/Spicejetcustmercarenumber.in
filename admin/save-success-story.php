@@ -6,13 +6,18 @@ if (empty($_SESSION['admin_id']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+require_once __DIR__ . '/../includes/success-stories.php';
+
+if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > SUCCESS_STORY_PHOTO_MAX_BYTES) {
+    http_response_code(413);
+    exit('The request is too large. Choose a candidate photo up to 2 MB.');
+}
+
 $token = $_POST['csrf_token'] ?? null;
 if (empty($_SESSION['csrf_token']) || !is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
     http_response_code(403);
     exit('Invalid security token.');
 }
-
-require_once __DIR__ . '/../includes/success-stories.php';
 
 function redirectToSuccessStories(array $feedback, ?int $editId = null): void
 {
@@ -30,6 +35,7 @@ if (!in_array($action, ['save', 'delete'], true) || $id === false || ($action ==
 }
 
 $story = [];
+$photo = null;
 if ($action === 'save') {
     $fields = [
         'reference_code' => ['Reference code', 32, true],
@@ -71,12 +77,31 @@ if ($action === 'save') {
         $errors['notice_url'] = 'Enter an appointment notice URL starting with https:// or http://.';
     }
 
+    $file = $_FILES['photo'] ?? null;
+    $uploadError = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($uploadError !== UPLOAD_ERR_NO_FILE) {
+        if ($uploadError !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])
+            || $file['size'] > SUCCESS_STORY_PHOTO_MAX_BYTES) {
+            $errors['photo'] = 'Choose a JPG, PNG or WebP photo up to 2 MB.';
+        } else {
+            $image = file_get_contents($file['tmp_name']);
+            $info = $image === false ? false : @getimagesizefromstring($image);
+            $mime = $info['mime'] ?? '';
+            if (!in_array($mime, SUCCESS_STORY_PHOTO_TYPES, true)) {
+                $errors['photo'] = 'Choose a valid JPG, PNG or WebP photo.';
+            } else {
+                $photo = ['image' => $image, 'mime' => $mime];
+            }
+        }
+    }
+
     if ($errors) {
         redirectToSuccessStories(['errors' => $errors, 'old' => $story], $id);
     }
 }
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$transactionStarted = false;
 
 try {
     require_once __DIR__ . '/../config.php';
@@ -91,6 +116,11 @@ try {
         }
 
         redirectToSuccessStories(['message' => 'Success story deleted.']);
+    }
+
+    if ($photo !== null) {
+        $conn->begin_transaction();
+        $transactionStarted = true;
     }
 
     $values = [
@@ -114,15 +144,28 @@ try {
         $check->bind_param('i', $id);
         $check->execute();
         if (!$check->get_result()->fetch_row()) {
+            if ($transactionStarted) $conn->rollback();
             redirectToSuccessStories(['errors' => ['This success story has already been removed.']]);
         }
     }
 
+    if ($photo !== null) {
+        $storyId = $id ?? $conn->insert_id;
+        $photoStmt = $conn->prepare('INSERT INTO success_story_photos (story_id, image, mime) VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE image = VALUES(image), mime = VALUES(mime)');
+        $photoStmt->bind_param('iss', $storyId, $photo['image'], $photo['mime']);
+        $photoStmt->execute();
+        $conn->commit();
+    }
+
     redirectToSuccessStories(['message' => $id === null ? 'Success story added.' : 'Success story updated.']);
 } catch (mysqli_sql_exception $error) {
+    if ($transactionStarted) $conn->rollback();
     $message = 'The success story change could not be saved. Please try again.';
     if ($error->getCode() === 1062) {
         $message = 'A success story with this reference code already exists.';
+    } elseif ($error->getCode() === 1146) {
+        $message = 'Import the updated database.sql file to save success stories with photos.';
     } else {
         error_log('Unable to change success story (database error ' . $error->getCode() . ').');
     }

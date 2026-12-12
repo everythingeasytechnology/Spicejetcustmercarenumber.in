@@ -23,9 +23,9 @@ The admin panel can view submitted applications and contact enquiries and update
 
 ## Success Stories
 
-For an existing installation, import the updated `database.sql` into the same database. The import adds the Success Stories table and imports the four original cards once. Reimporting preserves edits and deletions.
+For an existing installation, import the updated `database.sql` into the same database. The import creates the Success Stories and candidate photo tables and imports the four original cards once. Reimporting preserves edits and deletions.
 
-In the admin dashboard, open **Success Stories** to add, edit or delete cards. Changes appear on `success-story.html` when visitors reload the page. Adding an appointment notice URL makes the notice link visible on that card.
+In the admin dashboard, open **Success Stories** to add, edit or delete cards. Use **Candidate photo** to upload or replace a JPG, PNG or WebP up to 2 MB. The public card displays the candidate's initials when a photo is unavailable. Changes appear on `success-story.html` when visitors reload the page. Adding an appointment notice URL makes the notice link visible on that card.
 
 ## Flight Search
 
