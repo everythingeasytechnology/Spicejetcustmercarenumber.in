@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Testing Page</title>
+  <title>Booking page </title>
   <link rel="stylesheet" href="./assets/css2">
   <link rel="stylesheet" href="./assets/styles.css">
   <link rel="stylesheet" href="./assets/flight-results.css">
@@ -20,8 +20,8 @@
           <div class="booking-step"><span>2</span><strong>Review</strong></div>
           <div class="booking-step"><span>3</span><strong>Payment</strong></div>
         </div>
-        <h1>Complete your booking</h1>
-        <p>Enter passenger details and review your itinerary before continuing.</p>
+        <h1 id="booking-hero-title">Complete your booking</h1>
+        <p id="booking-hero-description">Enter passenger details and review your itinerary before continuing.</p>
       </div>
     </div>
     <div class="flight-container flight-results-content" id="booking-no-selection">
@@ -73,20 +73,21 @@
 
           <div class="booking-action-row">
             <button type="submit" class="booking-submit">Submit &amp; continue <span aria-hidden="true">→</span></button>
-            <button type="button" id="booking-download-pdf" class="booking-download" disabled>Download PDF</button>
+            <button type="button" id="booking-download-pdf" class="booking-download" disabled>Print / Save PDF</button>
+            <a id="booking-process" class="booking-submit" href="#" hidden>Proceed to  payment details</a>
           </div>
           <p class="booking-print-note">PDF download opens the print dialog. Choose “Save as PDF”.</p>
           <p id="booking-message" class="flight-notice" role="status" tabindex="-1" hidden></p>
           <section id="booking-confirmation" class="booking-confirmation" aria-labelledby="confirmation-title" hidden>
             <div class="confirmation-heading">
-              <span class="confirmation-test-label"> REQUEST · NOT A TICKET</span>
+              <!-- <span class="confirmation-test-label">DEMO REQUEST · NOT A TICKET</span> -->
               <h2 id="confirmation-title">Request confirmation</h2>
               <p>No flight has been booked and no payment has been processed.</p>
             </div>
             <p class="confirmation-reference">Request reference <strong id="confirmation-reference"></strong></p>
             <div id="confirmation-details"></div>
-            <div class="confirmation-payment"><span>Payment status</span><strong>Pending</strong></div>
-            <p class="confirmation-disclaimer">This document is a  request summary only. It is not a ticket, itinerary receipt, or proof of a confirmed booking.</p>
+            <div class="confirmation-payment"><span>Payment status</span><strong>No payment</strong></div>
+            <!-- <p class="confirmation-disclaimer">This demo document is a request summary only. It is not a ticket, itinerary receipt, or proof of a confirmed booking.</p> -->
           </section>
         </form>
       </div>

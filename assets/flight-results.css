@@ -51,6 +51,11 @@ body[data-flight-layout] { background: var(--bg-light-gray); display: flex; flex
 .flight-book { display: inline-block; color: var(--text-dark); text-align: center; }
 .booking-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; margin-top: -28px; align-items: start; }
 .booking-layout[hidden] { display: none; }
+body.booking-summary-page .booking-layout { grid-template-columns: minmax(0, 1fr); }
+body.booking-summary-page .booking-main-column { max-width: 860px; margin: 0 auto; }
+body.booking-summary-page .booking-sidebar { display: none; }
+body.booking-summary-page .booking-progress { display: none; }
+body.booking-summary-page #booking-process { flex-basis: 100%; }
 .booking-card { min-width: 0; overflow: hidden; }
 .flight-panel-title { padding: 13px 20px; background: #f5f5f5; border-bottom: 1px solid var(--border-light); font-size: 1rem; }
 .flight-panel-body { padding: 18px 20px 20px; }
@@ -100,7 +105,8 @@ body[data-flight-layout] { background: var(--bg-light-gray); display: flex; flex
 .booking-card .booking-total { align-items: center; margin: 0; padding-top: 14px; border-top: 2px solid #222; font-size: 1rem; }
 .booking-card .booking-total strong { color: var(--brand-red-dark); font-size: 1.25rem; }
 .booking-action-row { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-.booking-submit { justify-self: end; min-width: 230px; min-height: 48px; border: 0; border-radius: 5px; background: var(--brand-red); color: #fff; font: 700 .95rem inherit; cursor: pointer; box-shadow: 0 4px 10px rgba(195,11,18,.18); }
+.booking-submit { display: inline-flex; align-items: center; justify-content: center; justify-self: end; min-width: 230px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 5px; background: var(--brand-red); color: #fff; font: 700 .95rem inherit; text-align: center; text-decoration: none; cursor: pointer; box-shadow: 0 4px 10px rgba(195,11,18,.18); }
+.booking-submit[hidden] { display: none; }
 .booking-submit span { margin-left: 12px; }
 .booking-submit:hover { background: var(--brand-red-dark); }
 .booking-submit:disabled { opacity: .65; cursor: wait; }

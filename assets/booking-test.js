@@ -2,7 +2,7 @@
   let selection;
   try {
     selection = JSON.parse(sessionStorage.getItem('booking-test-flight'));
-  } catch (error) {
+  } catch {
     selection = null;
   }
   const hasSelection = Number.isInteger(selection?.adults) && selection.adults >= 1 && selection.adults <= 9
@@ -48,15 +48,26 @@
   const bookingForm = document.getElementById('booking-form');
   const submitButton = bookingForm.querySelector('[type="submit"]');
   const downloadButton = document.getElementById('booking-download-pdf');
+  const processButton = document.getElementById('booking-process');
   const confirmation = document.getElementById('booking-confirmation');
   const confirmationReference = document.getElementById('confirmation-reference');
   const confirmationDetails = document.getElementById('confirmation-details');
+  const bookingSelection = document.getElementById('booking-selection');
+  const bookingHeroTitle = document.getElementById('booking-hero-title');
+  const bookingHeroDescription = document.getElementById('booking-hero-description');
+  const bookingProgress = document.querySelector('.booking-progress');
+  const travelerCountSection = bookingSelection.querySelector('.booking-main-column > .booking-card');
+  const bookingSidebar = bookingSelection.querySelector('.booking-sidebar');
+  const actionRow = bookingForm.querySelector('.booking-action-row');
+  const printNote = bookingForm.querySelector('.booking-print-note');
   const startingFare = /^₹([0-9,]+\.[0-9]{2})$/.exec(selection.fare);
   const initialFare = startingFare ? startingFare[1].replaceAll(',', '') : null;
   const initialPassengers = selection.adults + selection.children;
   const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
+  const summaryStorageKey = 'booking-test-summary';
   let lastPayload = '';
   let requestToken = '';
+  let currentFarePaise = null;
   let isSubmitting = false;
 
   function enableFields(container) {
@@ -153,7 +164,58 @@
     steps[1]?.classList.remove('is-active');
     steps[2]?.classList.add('is-active');
     const paymentLabel = steps[2]?.querySelector('strong');
-    if (paymentLabel) paymentLabel.textContent = 'Payment · Pending';
+    if (paymentLabel) paymentLabel.textContent = 'Demo · No payment';
+  }
+
+  function showSummaryPage(canRestoreSummary = true) {
+    document.body.classList.add('booking-summary-page');
+    document.title = 'Demo request summary';
+    bookingHeroTitle.textContent = 'Request summary';
+    bookingHeroDescription.textContent = 'Your demo request is saved. Continue to demo payment details or print this summary as a PDF.';
+    const amount = `${Math.floor(currentFarePaise / 100)}.${String(currentFarePaise % 100).padStart(2, '0')}`;
+    processButton.href = `./payment-link.php?demo=1&amount=${encodeURIComponent(amount)}`;
+    bookingProgress.hidden = true;
+    travelerCountSection.hidden = true;
+    bookingSidebar.hidden = true;
+    Array.from(bookingForm.children).forEach((element) => {
+      if (element !== actionRow && element !== printNote && element !== confirmation) element.hidden = true;
+    });
+    submitButton.hidden = true;
+    processButton.hidden = !canRestoreSummary;
+    printNote.hidden = false;
+    message.hidden = true;
+    window.scrollTo(0, 0);
+  }
+
+  function restoreSummaryPage() {
+    if (new URLSearchParams(window.location.search).get('summary') !== '1') return;
+    const storedSummary = sessionStorage.getItem(summaryStorageKey);
+    if (!storedSummary) {
+      message.textContent = 'The saved summary is unavailable in this browser session.';
+      message.hidden = false;
+      return;
+    }
+
+    let summary;
+    try {
+      summary = JSON.parse(storedSummary);
+    } catch {
+      sessionStorage.removeItem(summaryStorageKey);
+      message.textContent = 'The saved summary could not be restored. Submit the request again.';
+      message.hidden = false;
+      return;
+    }
+    if (!summary || !Number.isInteger(summary.id) || !summary.payload
+      || !Array.isArray(summary.payload.passengers) || !Array.isArray(summary.payload.preferences)
+      || !summary.payload.contact || typeof summary.payload.contact !== 'object') {
+      sessionStorage.removeItem(summaryStorageKey);
+      message.textContent = 'The saved summary is invalid. Submit the request again.';
+      message.hidden = false;
+      return;
+    }
+
+    showConfirmation(summary.id, summary.payload);
+    showSummaryPage();
   }
 
   downloadButton.addEventListener('click', () => window.print());
@@ -199,6 +261,7 @@
     }
     const scaledPaise = initialFare === null ? null
       : Math.round(Number(initialFare.replace('.', '')) * (adults + children) / initialPassengers);
+    currentFarePaise = scaledPaise;
     const formattedFare = scaledPaise === null ? 'INR fare unavailable' : rupees.format(scaledPaise / 100);
     document.getElementById('booking-fare').textContent = formattedFare;
     document.getElementById('booking-total').textContent = formattedFare;
@@ -214,8 +277,15 @@
     submitButton.disabled = false;
   });
   updatePassengers();
+  restoreSummaryPage();
   bookingForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (currentFarePaise === null || currentFarePaise <= 0) {
+      message.textContent = 'The fare is unavailable. Choose a flight with a valid fare and try again.';
+      message.hidden = false;
+      message.focus();
+      return;
+    }
     const payload = {
       origin,
       destination,
@@ -261,15 +331,28 @@
       });
       const result = await response.json();
       if (!response.ok || !Number.isInteger(result.id)) throw new Error(result.message || 'The  request could not be saved.');
-      message.textContent = `Booking #${result.id} saved. Payment is pending;.`;
+      message.textContent = `Demo request #${result.id} saved. No payment has been processed.`;
+      let canRestoreSummary = true;
+      try {
+        sessionStorage.setItem(summaryStorageKey, JSON.stringify({ id: result.id, payload }));
+      } catch {
+        canRestoreSummary = false;
+      }
       showConfirmation(result.id, payload);
+      showSummaryPage(canRestoreSummary);
+      if (!canRestoreSummary) {
+        message.textContent = 'The demo request was saved, but this browser cannot preserve it for return navigation. Print or save the PDF before continuing.';
+        message.hidden = false;
+      }
     } catch (error) {
       message.textContent = error.message || 'The  request could not be saved. Please try again.';
       submitButton.disabled = false;
     } finally {
       isSubmitting = false;
-      message.hidden = false;
-      message.focus();
+      if (confirmation.hidden) {
+        message.hidden = false;
+        message.focus();
+      }
     }
   });
 })();

@@ -25,10 +25,10 @@ function bookingTestText($value, int $maxLength, bool $required = true): bool
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
-    bookingTestResponse(405, ['message' => 'Send a booking test submission.']);
+    bookingTestResponse(405, ['message' => 'Send a booking  submission.']);
 }
 if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
-    bookingTestResponse(415, ['message' => 'Send the booking test as JSON.']);
+    bookingTestResponse(415, ['message' => 'Send the booking  as JSON.']);
 }
 
 $body = file_get_contents('php://input', false, null, 0, 8193);
@@ -56,20 +56,20 @@ if (!is_array($data) || !is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', 
     || !is_int($adults) || $adults < 1 || $adults > 9 || !is_int($children) || $children < 0 || $adults + $children > 10
     || ($fare !== null && (!is_string($fare) || !preg_match('/\A[0-9]{1,10}\.[0-9]{2}\z/', $fare)))
     || !is_array($preferences) || array_values($preferences) !== $preferences || count($preferences) !== $adults + $children) {
-    bookingTestResponse(422, ['message' => 'Invalid booking test details. Review your selection and try again.']);
+    bookingTestResponse(422, ['message' => 'Invalid booking  details. Review your selection and try again.']);
 }
 
 if (array_key_exists('initialFare', $data) || array_key_exists('initialPassengers', $data)) {
     if (!is_int($initialPassengers) || $initialPassengers < 1 || $initialPassengers > 10
         || ($initialFare !== null && (!is_string($initialFare) || !preg_match('/\A[0-9]{1,10}\.[0-9]{2}\z/', $initialFare)))) {
-        bookingTestResponse(422, ['message' => 'The starting test fare is invalid. Choose the flight again.']);
+        bookingTestResponse(422, ['message' => 'The starting  fare is invalid. Choose the flight again.']);
     }
     $fare = null;
     if ($initialFare !== null) {
         $startingPaise = (int) str_replace('.', '', $initialFare);
         $paise = intdiv($startingPaise * ($adults + $children) + intdiv($initialPassengers, 2), $initialPassengers);
         if ($paise > 999999999999) {
-            bookingTestResponse(422, ['message' => 'The estimated test fare is too large.']);
+            bookingTestResponse(422, ['message' => 'The estimated  fare is too large.']);
         }
         $fare = sprintf('%d.%02d', intdiv($paise, 100), $paise % 100);
     }
@@ -153,6 +153,6 @@ try {
     $stmt->execute();
     bookingTestResponse(200, ['id' => (int) $conn->insert_id]);
 } catch (mysqli_sql_exception $exception) {
-    error_log('Booking test database error ' . $exception->getCode() . '.');
-    bookingTestResponse(503, ['message' => 'The test request could not be saved. Please try again.']);
+    error_log('Booking  database error ' . $exception->getCode() . '.');
+    bookingTestResponse(503, ['message' => 'The  request could not be saved. Please try again.']);
 }

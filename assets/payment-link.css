@@ -9,4 +9,6 @@
 .payment-link-amount { margin: 16px 0; color: var(--brand-red-dark); font-size: 2rem; font-weight: 800; }
 .payment-link-qr { display: block; width: min(100%, 320px); height: auto; margin: 0 auto; padding: 8px; border: 1px solid var(--border-light); border-radius: 8px; }
 .payment-link-disclaimer { margin: 18px 0 0; color: var(--text-muted); font-size: .8rem; }
+.payment-link-return { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 20px; padding: 0 18px; border-radius: 5px; background: var(--brand-red); color: #fff; font: inherit; font-weight: 700; text-decoration: none; }
+.payment-link-return:hover { filter: brightness(.92); }
 @media (max-width: 480px) { .payment-link-card { padding: 24px 18px; } }
