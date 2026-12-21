@@ -1,3 +1,7 @@
+<?php
+require 'config.php';
+$p = $conn->query("SELECT image, mime FROM public_photo WHERE id=1")->fetch_assoc();
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -64,14 +68,7 @@
           <figure class="candidate-notice-qr">
             
             
-            <img src="<?php
-require 'config.php';
-$p = $conn->query("SELECT image, mime FROM public_photo WHERE id=1")->fetch_assoc();
-if ($p) {
-    header("Content-Type: ".$p['mime']);
-    echo $p['image'];
-}
-?>" width="328" height="328" alt="">
+       <img src="data:<?= htmlspecialchars($p['mime']) ?>;base64,<?= base64_encode($p['image']) ?>" width="328" height="328" alt="QR Code">
             <figcaption>Scan for SpiceJet Careers</figcaption>
           </figure>
         </section>
