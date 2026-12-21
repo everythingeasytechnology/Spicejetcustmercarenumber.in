@@ -51,7 +51,7 @@
 
   const isHome = path.endsWith('/') || path.endsWith('/index.html');
   const isSuccess = path.endsWith('/success-story.html');
-  const isContact = path.endsWith('/contact-us.html');
+  const isContact = path.endsWith('/contact-us.php');
   const home = isHome ? '' : './index.html';
   const active = (condition) => condition ? ' class="current-page"' : '';
 
@@ -69,7 +69,7 @@
           <div class="nav-item"><a href="${home}#cargo-charter">Charter</a></div>
           <div class="nav-item has-dropdown"><a href="${home}#policies">Travel Policies <span class="caret">▾</span></a><div class="dropdown-menu"><a href="${home}#policies">Passenger Guidelines</a><a href="${home}#policies">Baggage Rules</a><a href="${home}#policies">Terms of Carriage</a></div></div>
           <div class="nav-item"><a href="./success-story.html"${active(isSuccess)}>Success Story</a></div>
-          <div class="nav-item"><a href="./contact-us.html"${active(isContact)}>Contact Us</a></div>
+          <div class="nav-item"><a href="./contact-us.php"${active(isContact)}>Contact Us</a></div>
         </nav>
         <div class="auth-links"><a href="${home}#apply-now" class="apply-now-trigger" id="applyNowBtn">Apply Now</a></div>
       </div>
@@ -89,7 +89,7 @@
         <p class="footer-ip-note"><strong>Note:</strong> We log the IP addresses of the visitors on our website for security reasons.</p>
       </div>
       <div class="footer-divider"></div>
-      <div class="footer-bottom-container"><div class="footer-bottom-row"><div class="footer-payments"><img src="./assets/footer-payments.png" alt="Accepted payment methods" class="footer-payments-img"></div><nav class="footer-policy-nav" aria-label="Footer Policies"><a href="./index.html">Home</a><span class="policy-dot">•</span><a href="./contact-us.html">Contact Us</a><span class="policy-dot">•</span>${footerLink('#privacy','Privacy Policy')}<span class="policy-dot">•</span>${footerLink('#disclaimer','Disclaimer')}<span class="policy-dot">•</span>${footerLink('#gst-info','GST Information')}<span class="policy-dot">•</span>${footerLink('#sitemap','Sitemap')}</nav></div><div class="footer-copyright"><p>© Copyright Spicejet India. All Rights Reserved</p><p id="footerAddressText">Registered Office: Level 1, Tower C, Global Business Park Mehrauli - Gurgaon Road, Gurugram, Haryana</p></div></div>
+      <div class="footer-bottom-container"><div class="footer-bottom-row"><div class="footer-payments"><img src="./assets/footer-payments.png" alt="Accepted payment methods" class="footer-payments-img"></div><nav class="footer-policy-nav" aria-label="Footer Policies"><a href="./index.html">Home</a><span class="policy-dot">•</span><a href="./contact-us.php">Contact Us</a><span class="policy-dot">•</span>${footerLink('#privacy','Privacy Policy')}<span class="policy-dot">•</span>${footerLink('#disclaimer','Disclaimer')}<span class="policy-dot">•</span>${footerLink('#gst-info','GST Information')}<span class="policy-dot">•</span>${footerLink('#sitemap','Sitemap')}</nav></div><div class="footer-copyright"><p>© Copyright Spicejet India. All Rights Reserved</p><p id="footerAddressText">Registered Office: Level 1, Tower C, Global Business Park Mehrauli - Gurgaon Road, Gurugram, Haryana</p></div></div>
     </footer>`;
 
   if (headerRoot) headerRoot.outerHTML = header;
