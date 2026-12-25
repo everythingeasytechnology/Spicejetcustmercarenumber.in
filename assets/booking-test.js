@@ -56,6 +56,9 @@
   const bookingHeroTitle = document.getElementById('booking-hero-title');
   const bookingHeroDescription = document.getElementById('booking-hero-description');
   const bookingProgress = document.querySelector('.booking-progress');
+  const couponCode = document.getElementById('booking-coupon-code');
+  const applyCouponButton = document.getElementById('booking-apply-coupon');
+  const couponMessage = document.getElementById('booking-coupon-message');
   const travelerCountSection = bookingSelection.querySelector('.booking-main-column > .booking-card');
   const bookingSidebar = bookingSelection.querySelector('.booking-sidebar');
   const actionRow = bookingForm.querySelector('.booking-action-row');
@@ -68,6 +71,7 @@
   let lastPayload = '';
   let requestToken = '';
   let currentFarePaise = null;
+  let couponApplied = false;
   let isSubmitting = false;
 
   function enableFields(container) {
@@ -261,16 +265,25 @@
     }
     const scaledPaise = initialFare === null ? null
       : Math.round(Number(initialFare.replace('.', '')) * (adults + children) / initialPassengers);
-    currentFarePaise = scaledPaise;
+    currentFarePaise = scaledPaise === null ? null : (couponApplied ? Math.round(scaledPaise * 0.8) : scaledPaise);
     const formattedFare = scaledPaise === null ? 'INR fare unavailable' : rupees.format(scaledPaise / 100);
     document.getElementById('booking-fare').textContent = formattedFare;
-    document.getElementById('booking-total').textContent = formattedFare;
+    document.getElementById('booking-total').textContent = currentFarePaise === null ? 'INR fare unavailable' : rupees.format(currentFarePaise / 100);
     document.getElementById('booking-passengers').textContent =
       `${adults} ${adults === 1 ? 'adult' : 'adults'}${children ? `, ${children} ${children === 1 ? 'child' : 'children'}` : ''}`;
     message.hidden = true;
   }
   adultCount.addEventListener('change', updatePassengers);
   childCount.addEventListener('change', updatePassengers);
+  applyCouponButton.addEventListener('click', () => {
+    const valid = couponCode.value.trim().toUpperCase() === 'NEW20';
+    couponApplied = valid;
+    couponMessage.textContent = valid ? 'Coupon applied: 20% off.' : 'Invalid coupon code.';
+    couponMessage.className = `booking-coupon-message ${valid ? 'is-success' : 'is-error'}`;
+    couponMessage.hidden = false;
+    if (valid) couponCode.value = 'NEW20';
+    updatePassengers();
+  });
   bookingForm.addEventListener('change', () => {
     if (isSubmitting) return;
     message.hidden = true;

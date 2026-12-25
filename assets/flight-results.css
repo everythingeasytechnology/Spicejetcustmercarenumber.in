@@ -102,6 +102,14 @@ body.booking-summary-page #booking-process { flex-basis: 100%; }
 .booking-fare-breakdown { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--border-light); }
 .booking-fare-breakdown div { display: flex; justify-content: space-between; gap: 12px; color: var(--text-body); font-size: .875rem; }
 .booking-fare-breakdown strong { color: var(--text-dark); }
+.booking-coupon { margin: 14px 0; }
+.booking-coupon > label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 600; }
+.booking-coupon-row { display: flex; gap: 8px; }
+.booking-coupon-row input { flex: 1; min-width: 0; border: 1px solid var(--border-light); border-radius: 4px; padding: 9px; font: inherit; }
+.booking-coupon-row button { border: 0; border-radius: 4px; padding: 0 14px; background: var(--brand-red); color: #fff; font-weight: 700; cursor: pointer; }
+.booking-coupon-message { margin: 6px 0 0; font-size: .8rem; }
+.booking-coupon-message.is-success { color: #287344; }
+.booking-coupon-message.is-error { color: var(--brand-red-dark); }
 .booking-card .booking-total { align-items: center; margin: 0; padding-top: 14px; border-top: 2px solid #222; font-size: 1rem; }
 .booking-card .booking-total strong { color: var(--brand-red-dark); font-size: 1.25rem; }
 .booking-action-row { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
