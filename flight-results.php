@@ -157,7 +157,9 @@ if (!in_array($trip, ['oneway', 'roundtrip'], true) || !preg_match('/\A[A-Z]{3}\
               <ol class="flight-list" data-adults="<?= (int) $adults ?>" data-children="<?= $childAge === null ? 0 : 1 ?>">
                 <?php foreach ($flights as $flight): ?>
                   <?php
-                  $fare = formatFlightRupees($flight['amount'], $flight['currency'], $rates);
+                  $fare = $flight['amount'] === null
+                      ? null
+                      : formatFlightRupees($flight['amount'] * 0.8, $flight['currency'], $rates);
                   $stopCounts = array_column($flight['routes'], 'stops');
                   $duration = array_column($flight['routes'], 'minutes');
                   $departureTime = $flight['routes'][0]['departure'];
