@@ -6,6 +6,7 @@
 .payment-link-eyebrow { color: var(--brand-red-dark); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
 .payment-link-card h1 { margin: 8px 0; font-size: clamp(1.5rem, 5vw, 2rem); }
 .payment-link-instructions { margin: 0 auto 18px; max-width: 390px; color: var(--text-body); }
+.payment-countdown { margin: 0 0 18px; color: var(--brand-red-dark); font-size: 1.15rem; font-weight: 700; }
 .payment-link-amount { margin: 16px 0; color: var(--brand-red-dark); font-size: 2rem; font-weight: 800; }
 .payment-link-qr { display: block; width: min(100%, 320px); height: auto; margin: 0 auto; padding: 8px; border: 1px solid var(--border-light); border-radius: 8px; }
 .payment-link-disclaimer { margin: 18px 0 0; color: var(--text-muted); font-size: .8rem; }

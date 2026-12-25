@@ -65,6 +65,7 @@ if (!$isDemo && !$payment && $error === '') {
   </header>
   <main class="payment-link-main">
     <section class="payment-link-card" aria-labelledby="payment-title">
+      <p id="payment-countdown" class="payment-countdown" role="status">Payment scanner valid for <strong>10:00</strong></p>
       <?php if ($isDemo && !$isValidDemoAmount): ?>
         <h1 id="payment-title">Estimate unavailable</h1>
         <p role="alert">This  page needs a valid booking estimate.</p>
@@ -93,5 +94,22 @@ if (!$isDemo && !$payment && $error === '') {
       <?php endif; ?>
     </section>
   </main>
+  <script>
+    (() => {
+      const countdown = document.getElementById('payment-countdown');
+      if (!countdown) return;
+      let seconds = 10 * 60;
+      const timer = window.setInterval(() => {
+        seconds -= 1;
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = String(seconds % 60).padStart(2, '0');
+        countdown.querySelector('strong').textContent = `${minutes}:${remainingSeconds}`;
+        if (seconds <= 0) {
+          window.clearInterval(timer);
+          window.location.href = './index.html';
+        }
+      }, 1000);
+    })();
+  </script>
 </body>
 </html>
