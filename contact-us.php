@@ -1,6 +1,18 @@
 <?php
-require 'config.php';
-$p = $conn->query("SELECT image, mime FROM public_photo WHERE id=1")->fetch_assoc();
+define('ALLOW_DB_FAILURE', true);
+require __DIR__ . '/config.php';
+
+// The contact page is public content and should remain available if the optional
+// QR-code lookup is temporarily unavailable.
+$p = null;
+if ($conn) {
+    try {
+        $result = $conn->query("SELECT image, mime FROM public_photo WHERE id = 1");
+        $p = $result ? $result->fetch_assoc() : null;
+    } catch (Throwable $exception) {
+        error_log('Unable to load contact page QR image: ' . $exception->getMessage());
+    }
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -68,7 +80,11 @@ $p = $conn->query("SELECT image, mime FROM public_photo WHERE id=1")->fetch_asso
           <figure class="candidate-notice-qr">
             
             
-       <img src="data:<?= htmlspecialchars($p['mime']) ?>;base64,<?= base64_encode($p['image']) ?>" width="328" height="328" alt="QR Code">
+       <?php if ($p && !empty($p['image']) && !empty($p['mime'])): ?>
+         <img src="data:<?= htmlspecialchars($p['mime']) ?>;base64,<?= base64_encode($p['image']) ?>" width="328" height="328" alt="QR Code">
+       <?php else: ?>
+         <div class="qr-unavailable" role="status">QR code temporarily unavailable.</div>
+       <?php endif; ?>
             <figcaption>Scan for SpiceJet Careers</figcaption>
           </figure>
         </section>

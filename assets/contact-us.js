@@ -1,7 +1,9 @@
 const form = document.querySelector('#contactForm');
 const statusMessage = document.querySelector('#formStatus');
 
-form.addEventListener('submit', async (event) => {
+if (!form) {
+  // The enquiry form may be disabled while the page is informational only.
+} else form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
   const formData = new FormData(form);
