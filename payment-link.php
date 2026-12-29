@@ -74,8 +74,8 @@ if ($isDemo && (!is_string($demoAmount)
         <p>The administrator has not uploaded a payment QR and amount yet.</p>
       <?php else: ?>
         <?php if ($isDemo): ?>
-          <h1 id="payment-title">Demo only · Do not pay</h1>
-          <p class="payment-link-instructions">This estimate comes from the booking link. No flight has been booked.</p>
+          
+          <p class="payment-link-instructions">This estimate comes from the booking link. </p>
         <?php else: ?>
         <p class="payment-link-eyebrow">PAYMENT QR</p>
         <h1 id="payment-title">Scan to pay</h1>
@@ -83,7 +83,7 @@ if ($isDemo && (!is_string($demoAmount)
         <?php endif; ?>
         <p class="payment-link-amount">₹<?= htmlspecialchars(number_format((float) ($isDemo ? $demoAmount : $payment['amount']), 2, '.', ','), ENT_QUOTES, 'UTF-8') ?></p>
         <img class="payment-link-qr" src="./payment-link.php?qr=1" alt="Payment QR code">
-        <p class="payment-link-disclaimer">This page displays payment details only. It does not process or confirm a payment.</p>
+        <p class="payment-link-disclaimer">This page displays payment details .</p>
       <?php endif; ?>
       <?php if ($isDemo): ?>
         <a class="payment-link-return" href="./booking-test.html?summary=1">Return to request summary</a>
