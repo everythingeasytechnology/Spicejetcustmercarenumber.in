@@ -1,17 +1,17 @@
 <?php
 define('ALLOW_DB_FAILURE', true);
-require __DIR__ . '/config.php';
 
 // The contact page is public content and should remain available if the optional
 // QR-code lookup is temporarily unavailable.
 $p = null;
-if ($conn) {
-    try {
+try {
+    require __DIR__ . '/config.php';
+    if ($conn) {
         $result = $conn->query("SELECT image, mime FROM public_photo WHERE id = 1");
         $p = $result ? $result->fetch_assoc() : null;
-    } catch (Throwable $exception) {
-        error_log('Unable to load contact page QR image: ' . $exception->getMessage());
     }
+} catch (Throwable $exception) {
+    error_log('Contact QR unavailable: ' . get_class($exception) . ' (code ' . $exception->getCode() . ')');
 }
 ?>
 <!doctype html>
