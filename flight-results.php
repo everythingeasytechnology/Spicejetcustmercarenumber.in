@@ -226,7 +226,7 @@ if (!in_array($trip, ['oneway', 'roundtrip'], true) || !preg_match('/\A[A-Z]{3}\
                       <span>Estimated total</span>
                       <strong><?= flightText($fare ?? 'INR fare unavailable') ?></strong>
                       <a class="btn-search-flight flight-book" href="./booking-test.html">Book Now</a>
-                      <small>Test booking</small>
+                      
                     </div>
                   </li>
                 <?php endforeach; ?>
