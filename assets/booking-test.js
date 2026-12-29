@@ -176,8 +176,7 @@
     document.title = 'Demo request summary';
     bookingHeroTitle.textContent = 'Request summary';
     bookingHeroDescription.textContent = 'Your demo request is saved. Continue to demo payment details or print this summary as a PDF.';
-    const amount = `${Math.floor(currentFarePaise / 100)}.${String(currentFarePaise % 100).padStart(2, '0')}`;
-    processButton.href = `./payment-link.php?demo=1&amount=${encodeURIComponent(amount)}`;
+    processButton.href = './payment-link.php?demo=1';
     bookingProgress.hidden = true;
     travelerCountSection.hidden = true;
     bookingSidebar.hidden = true;
