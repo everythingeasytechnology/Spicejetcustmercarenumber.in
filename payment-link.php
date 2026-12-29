@@ -51,7 +51,7 @@ if ($isDemo && (!is_string($demoAmount)
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title><?= $isDemo ? 'Demo payment preview' : 'Payment QR and Amount' ?></title>
+  <title><?= $isDemo ? ' payment preview' : 'Payment QR and Amount' ?></title>
   <link rel="stylesheet" href="./assets/css2">
   <link rel="stylesheet" href="./assets/styles.css">
   <link rel="stylesheet" href="./assets/payment-link.css">
@@ -59,7 +59,7 @@ if ($isDemo && (!is_string($demoAmount)
 <body class="payment-link-page">
   <header class="payment-link-header">
     <a href="./index.html" aria-label="SpiceJet home"><img src="./assets/brand-logo.png" alt="SpiceJet"></a>
-    <span><?= $isDemo ? 'Demo payment preview' : 'Payment details' ?></span>
+    <span><?= $isDemo ? ' payment preview' : 'Payment details' ?></span>
   </header>
   <main class="payment-link-main">
     <section class="payment-link-card" aria-labelledby="payment-title">
